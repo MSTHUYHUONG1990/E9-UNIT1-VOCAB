@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Tiếng Anh 9 - UNIT 1 VOCAB</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: linear-gradient(120deg,#89f7fe,#66a6ff);
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+}
+h1,h2 { text-align:center; }
+input { padding:10px; margin:5px; width:45%; }
+button {
+    padding:10px 15px;
+    background:#4CAF50;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+button:hover { background:#45a049; }
+
+.question { margin:15px 0; }
+.answers label { display:block; margin:5px; }
+
+.correct{color:green;}
+.wrong{color:red;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+@media(max-width:600px){
+    input{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h1>📘 Quiz Tiếng Anh 9 - UNIT 1 VOCAB</h1>
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none">
+<h2 id="info"></h2>
+<form id="form"></form>
+<button type="button" onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="resultScreen" style="display:none">
+<h2>Kết quả</h2>
+<div id="result"></div>
+<button onclick="location.reload()">Làm lại</button>
+<button onclick="clearData()">Xóa bảng</button>
+
+<h3>Bảng tổng hợp</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+<script>
+
+const data = [
+["local","địa phương"],["community","cộng đồng"],["move to","chuyển đến"],
+["suburb","ngoại ô"],["neighbour","hàng xóm"],["facility","cơ sở vật chất"],
+["shopping mall","trung tâm thương mại"],["look for","tìm kiếm"],
+["bus station","bến xe buýt"],["remind somebody of","gợi nhớ"],
+["advice","lời khuyên"],["get on with","hòa hợp"],
+["police officer","cảnh sát"],["garbage collector","người thu gom rác"],
+["electrician","thợ điện"],["firefighter","lính cứu hỏa"],
+["delivery person","người giao hàng"],["artisan","thợ thủ công"],
+["speciality food","đặc sản"],["break down","hỏng"],
+["take away","mang đi"],["lantern","đèn lồng"],
+["tourist attraction","điểm du lịch"],["pottery","đồ gốm"],
+["bamboo bed","giường tre"],["artist","nghệ sĩ"],
+["swimming pool","hồ bơi"],["handicraft","đồ thủ công"],
+["house-warming party","tân gia"],["decide","quyết định"],
+["go out","đi ra ngoài"],["pass down","truyền lại"],
+["cut down on","cắt giảm"],["run out of","cạn kiệt"],
+["look around","nhìn quanh"],["come back","quay lại"],
+["find out","tìm ra"],["take care of","chăm sóc"],
+["seagull","chim hải âu"],["suitcase","va li"],
+["pedestrian street","phố đi bộ"],["favourite place","nơi yêu thích"],
+["preserve","bảo tồn"],["shorten","rút ngắn"],
+["fragrance","hương thơm"],["original","nguyên bản"],
+["function","chức năng"],["worldwide","toàn thế giới"],
+["symbolize","tượng trưng"],["traditional technique","kỹ thuật truyền thống"],
+["consumer","người tiêu dùng"],["importance","tầm quan trọng"],
+["hard-working","chăm chỉ"],["responsible","có trách nhiệm"],
+["stop from","ngăn cản"],["paper fan","quạt giấy"],
+["famous for","nổi tiếng về"],["sort rubbish","phân loại rác"],
+["improve","cải thiện"]
+];
+
+function shuffle(arr){
+    return arr.sort(()=>Math.random()-0.5);
+}
+
+let questions = [];
+
+function createQuestions(){
+    const meanings = data.map(d=>d[1]);
+
+    questions = data.map(item=>{
+        let correct = item[1];
+
+        let wrong = meanings.filter(m=>m!==correct);
+        wrong = shuffle(wrong).slice(0,3);
+
+        let options = shuffle([correct,...wrong]);
+
+        return {
+            q: item[0],
+            options,
+            answer: correct
+        };
+    });
+}
+
+function startQuiz(){
+    let name = document.getElementById("name").value;
+    let cls = document.getElementById("class").value;
+
+    if(!name || !cls){
+        alert("Nhập đầy đủ!");
+        return;
+    }
+
+    createQuestions();
+
+    document.getElementById("start").style.display="none";
+    document.getElementById("quiz").style.display="block";
+    document.getElementById("info").innerText = name + " - " + cls;
+
+    let form = document.getElementById("form");
+    form.innerHTML = "";
+
+    questions.forEach((q,i)=>{
+        form.innerHTML += `
+        <div class="question">
+            <b>Câu ${i+1}: ${q.q}</b>
+            <div class="answers">
+                ${q.options.map(opt=>`
+                <label>
+                    <input type="radio" name="q${i}" value="${opt}">
+                    ${opt}
+                </label>`).join("")}
+            </div>
+        </div>`;
+    });
+}
+
+function submitQuiz(){
+    let correct = 0;
+    let html = "";
+
+    questions.forEach((q,i)=>{
+        let selected = document.querySelector(`input[name="q${i}"]:checked`);
+
+        if(selected && selected.value === q.answer){
+            correct++;
+            html += `<p class="correct">Câu ${i+1}: Đúng</p>`;
+        }else{
+            html += `<p class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.answer})</p>`;
+        }
+    });
+
+    let score = (correct/59*10).toFixed(2);
+
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("resultScreen").style.display="block";
+
+    document.getElementById("result").innerHTML =
+    `<p>Đúng: ${correct}/59</p>
+     <p>Điểm: ${score}</p>${html}`;
+
+    save(correct,score);
+    load();
+}
+
+function save(c,s){
+    let arr = JSON.parse(localStorage.getItem("quiz59") || "[]");
+
+    arr.push({
+        name: document.getElementById("name").value,
+        class: document.getElementById("class").value,
+        correct: c,
+        score: s,
+        time: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("quiz59", JSON.stringify(arr));
+}
+
+function load(){
+    let arr = JSON.parse(localStorage.getItem("quiz59") || "[]");
+    let tb = document.getElementById("table");
+    tb.innerHTML = "";
+
+    arr.forEach((d,i)=>{
+        tb.innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${d.name}</td>
+            <td>${d.class}</td>
+            <td>${d.correct}</td>
+            <td>${d.score}</td>
+            <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("quiz59");
+    load();
+}
+
+</script>
+
+</body>
+</html>
